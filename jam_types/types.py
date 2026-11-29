@@ -175,7 +175,6 @@ class AvailabilityBitfield(FixedLengthArray, metaclass=spec_metaclass(type(Fixed
 
 class AvailAssurance(Struct):
     type_mapping = [
-        ("anchor", "OpaqueHash"),
         ("bitfield", n(AvailabilityBitfield)),
         ("validator_index", "U16"),
         ("signature", "Ed25519Signature")
