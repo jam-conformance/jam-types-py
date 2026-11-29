@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jam_types"
-version = "0.8.0"
+version = "0.8.1"
 description = "A Python package for JAM Types"
 readme = "README.md"
 license = {file = "LICENSE"}
