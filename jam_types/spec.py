@@ -26,6 +26,11 @@ SPECS = {
         'epoch_length': 600,
         'max_tickets_per_block': 16,
     },
+    'fuzz': {
+        'validators_count': 255,
+        'epoch_length': 60,
+        'max_tickets_per_block': 4,
+    },
     'tiny': {
         'validators_count': 6,
         'epoch_length': 12,

@@ -67,7 +67,7 @@ class PeerInfo(Struct):
 class JamSpec(Enum):
     value_list = {
         0: "tiny",
-        1: "large",
+        1: "fuzz",
         2: "full",
     }
 
