@@ -27,8 +27,8 @@ SPECS = {
         'max_tickets_per_block': 16,
     },
     'fuzz': {
-        'validators_count': 255,
-        'epoch_length': 60,
+        'validators_count': 51,
+        'epoch_length': 30,
         'max_tickets_per_block': 4,
     },
     'tiny': {
