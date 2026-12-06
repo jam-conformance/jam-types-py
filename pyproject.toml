@@ -21,3 +21,6 @@ dependencies = [
 jam-decode = "jam_types.scripts.jam_decode:main"
 jam-diff = "jam_types.scripts.jam_diff:main"
 jam-types-info = "jam_types.scripts.jam_types_info:main"
+
+[dependency-groups]
+dev = ["pytest"]
