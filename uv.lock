@@ -332,7 +332,7 @@ wheels = [
 [[package]]
 name = "scalecodec"
 version = "2.0.0a2.post1"
-source = { git = "https://github.com/davxy/jam-codec-py#35b795811d0a31da8435ed1db0b213785c4ece5e" }
+source = { git = "https://github.com/davxy/jam-codec-py#4276854b6dc17427467655888eb7bc06b8e2a607" }
 dependencies = [
     { name = "base58" },
     { name = "more-itertools", version = "11.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
