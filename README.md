@@ -174,6 +174,23 @@ export JAM_SPEC=full
 This package depends on a custom SCALE codec implementation:
 - [jam-codec-py](https://github.com/davxy/jam-codec-py)
 
+### Tests
+
+```bash
+uv run pytest
+```
+
+### Version Bump
+
+`uv.lock` records the project version, and CI runs with `--locked`. Bump the version with
+`uv`, which updates `pyproject.toml` and `uv.lock` together:
+
+```bash
+uv version --bump patch   # or minor, major
+```
+
+If you edit the version in `pyproject.toml` by hand, run `uv lock` afterwards, or CI fails.
+
 ## References
 
 - [JAM Protocol Specification](https://graypaper.com)

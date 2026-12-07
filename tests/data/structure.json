@@ -1,0 +1,1261 @@
+{
+  "AccumulatedQueue": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "Vec<WorkPackageHash>"
+  },
+  "AccumulationOutput": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "AccumulationOutputItem"
+  },
+  "AccumulationOutputItem": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "service_id: ServiceId",
+      "output_hash: OpaqueHash"
+    ]
+  },
+  "AlwaysAccumulateMapEntry": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "id: ServiceId",
+      "gas: Gas"
+    ]
+  },
+  "Ancestry": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "AncestryItem"
+  },
+  "AncestryItem": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "slot: TimeSlot",
+      "header_hash: OpaqueHash"
+    ]
+  },
+  "AssurancesXt": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "AvailAssurance"
+  },
+  "AuthPool": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": 8,
+    "sub_type": "OpaqueHash"
+  },
+  "AuthPools": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 341,
+      "fuzz": 17,
+      "tiny": 2
+    },
+    "sub_type": "AuthPool"
+  },
+  "AuthQueue": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": 80,
+    "sub_type": "OpaqueHash"
+  },
+  "AuthQueues": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 341,
+      "fuzz": 17,
+      "tiny": 2
+    },
+    "sub_type": "AuthQueue"
+  },
+  "Authorizer": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "code_hash: OpaqueHash",
+      "params: ByteSequence"
+    ]
+  },
+  "AuthorizerOutput": {
+    "bases": [
+      "ByteSequence"
+    ]
+  },
+  "AvailAssurance": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "bitfield: AvailabilityBitfield",
+      "validator_index: U16",
+      "signature: Ed25519Signature"
+    ]
+  },
+  "AvailabilityAssignment": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "guarantee: ReportGuarantee",
+      "registered_slot: TimeSlot"
+    ]
+  },
+  "AvailabilityAssignments": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 341,
+      "fuzz": 17,
+      "tiny": 2
+    },
+    "sub_type": "Option<AvailabilityAssignment>"
+  },
+  "AvailabilityBitfield": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 43,
+      "fuzz": 3,
+      "tiny": 1
+    },
+    "sub_type": "U8"
+  },
+  "BandersnatchPublic": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "BandersnatchRingCommitment": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 144,
+    "sub_type": "U8"
+  },
+  "BandersnatchRingVrfSignature": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 784,
+    "sub_type": "U8"
+  },
+  "BandersnatchVrfSignature": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 96,
+    "sub_type": "U8"
+  },
+  "Block": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "header: Header",
+      "extrinsic: Extrinsics"
+    ]
+  },
+  "BlockInfo": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "header_hash: OpaqueHash",
+      "beefy_root: OpaqueHash",
+      "state_root: OpaqueHash",
+      "slot: TimeSlot",
+      "reported: Vec<ReportedWorkPackage>"
+    ]
+  },
+  "BlsPublic": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 144,
+    "sub_type": "U8"
+  },
+  "ByteArray": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": 0,
+    "sub_type": "U8"
+  },
+  "ByteSequence": {
+    "bases": [
+      "HexBytes"
+    ]
+  },
+  "CoreActivityRecord": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "da_load: Compact<U32>",
+      "popularity: Compact<U16>",
+      "imports: Compact<U16>",
+      "extrinsic_count: Compact<U16>",
+      "extrinsic_size: Compact<U32>",
+      "exports: Compact<U16>",
+      "bundle_size: Compact<U32>",
+      "gas_used: Compact<Gas>"
+    ]
+  },
+  "CoreAssignmentPrivileges": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 341,
+      "fuzz": 17,
+      "tiny": 2
+    },
+    "sub_type": "ServiceId"
+  },
+  "CoreIndex": {
+    "bases": [
+      "U16"
+    ]
+  },
+  "CoresStatistics": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 341,
+      "fuzz": 17,
+      "tiny": 2
+    },
+    "sub_type": "CoreActivityRecord"
+  },
+  "Culprit": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "target: WorkReportHash",
+      "key: Ed25519Public",
+      "signature: Ed25519Signature"
+    ]
+  },
+  "Disputes": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "good: Vec<WorkReportHash>",
+      "bad: Vec<WorkReportHash>",
+      "wonky: Vec<WorkReportHash>",
+      "offenders: Vec<WorkReportHash>"
+    ]
+  },
+  "DisputesXt": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "verdicts: Vec<Verdict>",
+      "culprits: Vec<Culprit>",
+      "faults: Vec<Fault>"
+    ]
+  },
+  "Ed25519Public": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "Ed25519Signature": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 64,
+    "sub_type": "U8"
+  },
+  "Entropy": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "EntropyBuffer": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": 4,
+    "sub_type": "Entropy"
+  },
+  "EpochIndex": {
+    "bases": [
+      "U32"
+    ]
+  },
+  "EpochKeys": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "BandersnatchPublic"
+  },
+  "EpochMark": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "entropy: OpaqueHash",
+      "tickets_entropy: OpaqueHash",
+      "validators: EpochMarkValidatorsKeys"
+    ]
+  },
+  "EpochMarkValidatorKeys": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "bandersnatch: BandersnatchPublic",
+      "ed25519: Ed25519Public"
+    ]
+  },
+  "EpochMarkValidatorsKeys": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 1023,
+      "fuzz": 51,
+      "tiny": 6
+    },
+    "sub_type": "EpochMarkValidatorKeys"
+  },
+  "Errno": {
+    "bases": [
+      "U8"
+    ]
+  },
+  "ExtrinsicSpec": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "hash: OpaqueHash",
+      "len: U32"
+    ]
+  },
+  "Extrinsics": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "tickets: TicketsXt",
+      "preimages: PreimagesXt",
+      "guarantees: GuaranteesXt",
+      "assurances: AssurancesXt",
+      "disputes: DisputesXt"
+    ]
+  },
+  "Fault": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "target: WorkReportHash",
+      "vote: Bool",
+      "key: Ed25519Public",
+      "signature: Ed25519Signature"
+    ]
+  },
+  "FuzzerError": {
+    "bases": [
+      "Enum"
+    ],
+    "type_mapping": [
+      "0 state_diff: StateDiff",
+      "1 import_result_diff: ImportDiff",
+      "2 communication: String",
+      "3 local_fatal: String"
+    ]
+  },
+  "FuzzerMessage": {
+    "bases": [
+      "Enum"
+    ],
+    "type_mapping": [
+      "0 peer_info: PeerInfo",
+      "1 initialize: Initialize",
+      "2 state_root: OpaqueHash",
+      "3 import_block: Block",
+      "4 get_state: OpaqueHash",
+      "5 state: KeyValues",
+      "255 error: String"
+    ]
+  },
+  "FuzzerReport": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "config: ReportConfig",
+      "stats: ReportStatistics",
+      "target: Option<TargetReport>",
+      "error: Option<FuzzerError>",
+      "mutant_of: Option<OpaqueHash>",
+      "mutations: Mutations"
+    ]
+  },
+  "FuzzerWireMessage": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "length: U32",
+      "message: FuzzerMessage"
+    ]
+  },
+  "FuzzyProfile": {
+    "bases": [
+      "Enum"
+    ],
+    "value_list": [
+      "0 empty",
+      "1 memcheck",
+      "2 storage",
+      "3 preimages",
+      "4 management",
+      "5 services",
+      "10 misc",
+      "254 rand",
+      "255 full"
+    ]
+  },
+  "Gas": {
+    "bases": [
+      "U64"
+    ]
+  },
+  "Genesis": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "header: Header",
+      "state: RawState"
+    ]
+  },
+  "GuaranteeSignature": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "validator_index: ValidatorIndex",
+      "signature: Ed25519Signature"
+    ]
+  },
+  "GuaranteeSignatures": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "GuaranteeSignature"
+  },
+  "GuaranteesXt": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "ReportGuarantee"
+  },
+  "Header": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "parent: OpaqueHash",
+      "parent_state_root: OpaqueHash",
+      "extrinsic_hash: OpaqueHash",
+      "slot: TimeSlot",
+      "epoch_mark: Option<EpochMark>",
+      "tickets_mark: Option<TicketsMark>",
+      "author_index: U16",
+      "entropy_source: BandersnatchVrfSignature",
+      "offenders_mark: Vec<Ed25519Public>",
+      "seal: BandersnatchVrfSignature"
+    ]
+  },
+  "HeaderHash": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "ImportDiff": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "exp: String",
+      "got: String"
+    ]
+  },
+  "ImportSpec": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "tree_root: OpaqueHash",
+      "index: U16"
+    ]
+  },
+  "Initialize": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "header: Header",
+      "state: KeyValues",
+      "ancestry: Ancestry"
+    ]
+  },
+  "JamSpec": {
+    "bases": [
+      "Enum"
+    ],
+    "value_list": [
+      "0 tiny",
+      "1 fuzz",
+      "2 full"
+    ]
+  },
+  "Judgement": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "vote: Bool",
+      "index: ValidatorIndex",
+      "signature: Ed25519Signature"
+    ]
+  },
+  "Judgements": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 683,
+      "fuzz": 35,
+      "tiny": 5
+    },
+    "sub_type": "Judgement"
+  },
+  "KeyValue": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "key: TrieKey",
+      "value: ByteSequence"
+    ]
+  },
+  "KeyValueDiff": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "key: TrieKey",
+      "diff: ValueDiff"
+    ]
+  },
+  "KeyValueDiffs": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "KeyValueDiff"
+  },
+  "KeyValues": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "KeyValue"
+  },
+  "Mmr": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "peaks: Vec<Option<OpaqueHash>>"
+    ]
+  },
+  "Mutations": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "String"
+  },
+  "OffendersMark": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "offenders_mark: Vec<Ed25519Public>"
+    ]
+  },
+  "OpaqueHash": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "PeerInfo": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "fuzz_version: U8",
+      "fuzz_features: U32",
+      "jam_version: PeerVersion",
+      "app_version: PeerVersion",
+      "app_name: String"
+    ]
+  },
+  "PeerVersion": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "major: U8",
+      "minor: U8",
+      "patch: U8"
+    ]
+  },
+  "Preimage": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "requester: ServiceId",
+      "blob: ByteSequence"
+    ]
+  },
+  "PreimagesXt": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "Preimage"
+  },
+  "Privileges": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "bless: ServiceId",
+      "assign: CoreAssignmentPrivileges",
+      "designate: ServiceId",
+      "register: ServiceId",
+      "always_acc: Vec<AlwaysAccumulateMapEntry>"
+    ]
+  },
+  "Profile": {
+    "bases": [
+      "Enum"
+    ],
+    "value_list": [
+      "0 empty",
+      "1 storage",
+      "2 preimages",
+      "3 validators_management",
+      "4 storage_and_preimages",
+      "5 preimages_l0",
+      "6 misc",
+      "7 management",
+      "254 fuzzy",
+      "255 full"
+    ]
+  },
+  "RawState": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "state_root: OpaqueHash",
+      "keyvals: KeyValues"
+    ]
+  },
+  "ReadyQueue": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "Vec<ReadyRecord>"
+  },
+  "ReadyRecord": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "report: WorkReport",
+      "dependencies: Vec<WorkPackageHash>"
+    ]
+  },
+  "RecentBlocks": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "history: RecentBlocksInfo",
+      "mmr: Mmr"
+    ]
+  },
+  "RecentBlocksInfo": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": 8,
+    "sub_type": "BlockInfo"
+  },
+  "RefineContext": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "anchor: HeaderHash",
+      "anchor_slot: TimeSlot",
+      "state_root: OpaqueHash",
+      "beefy_root: OpaqueHash",
+      "lookup_anchor: HeaderHash",
+      "lookup_anchor_slot: TimeSlot",
+      "lookup_anchor_state_root: OpaqueHash",
+      "prerequisites: Vec<OpaqueHash>"
+    ]
+  },
+  "RefineLoad": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "gas_used: Compact<U64>",
+      "imports: Compact<U16>",
+      "extrinsic_count: Compact<U16>",
+      "extrinsic_size: Compact<U32>",
+      "exports: Compact<U16>"
+    ]
+  },
+  "ReportConfig": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "seed: String",
+      "jam_spec: JamSpec",
+      "max_steps: U32",
+      "safrole: Bool",
+      "disputes: Bool",
+      "profile: Profile",
+      "fuzzy_profile: FuzzyProfile",
+      "max_work_items: U32",
+      "mutation_ratio: F64",
+      "max_mutations: U32",
+      "source: SourceKind",
+      "skip_slots: Bool",
+      "version: String"
+    ]
+  },
+  "ReportGuarantee": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "report: WorkReport",
+      "slot: TimeSlot",
+      "signatures: GuaranteeSignatures"
+    ]
+  },
+  "ReportStatistics": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "steps: U64",
+      "imported: U64",
+      "import_max_step: U64",
+      "import_min: F64",
+      "import_max: F64",
+      "import_mean: F64",
+      "import_p50: F64",
+      "import_p75: F64",
+      "import_p90: F64",
+      "import_p99: F64",
+      "import_std_dev: F64"
+    ]
+  },
+  "ReportedWorkPackage": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "hash: OpaqueHash",
+      "exports_root: OpaqueHash"
+    ]
+  },
+  "RootDiff": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "exp: OpaqueHash",
+      "got: OpaqueHash"
+    ]
+  },
+  "SafroleState": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "waiting_validators: ValidatorsData",
+      "ring_commitment: BandersnatchRingCommitment",
+      "tickets_or_keys: TicketsOrKeys",
+      "ticket_accumulator: TicketsAccumulator"
+    ]
+  },
+  "SegmentRootLookupItem": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "work_package_hash: WorkReportHash",
+      "segment_tree_root: SegmentTreeRoot"
+    ]
+  },
+  "SegmentTreeRoot": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "ServiceActivityRecord": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "provided_count: Compact<u32>",
+      "provided_size: Compact<u64>",
+      "refinement_count: Compact<u32>",
+      "refinement_gas_used: Compact<Gas>",
+      "imports: Compact<u32>",
+      "extrinsic_count: Compact<u32>",
+      "extrinsic_size: Compact<u64>",
+      "exports: Compact<u32>",
+      "accumulate_count: Compact<u32>",
+      "accumulate_transfer_count: Compact<u32>",
+      "accumulate_gas_used: Compact<Gas>"
+    ]
+  },
+  "ServiceId": {
+    "bases": [
+      "U32"
+    ]
+  },
+  "ServiceInfo": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "version: U8",
+      "code_hash: OpaqueHash",
+      "supervisor: ServiceId",
+      "supervisor_creation_slot: TimeSlot",
+      "balance: U64",
+      "supervisor_balance: U64",
+      "min_item_gas: Gas",
+      "min_memo_gas: Gas",
+      "bytes: U64",
+      "deposit_offset: U64",
+      "items: U32",
+      "creation_slot: TimeSlot",
+      "last_accumulation_slot: TimeSlot",
+      "parent_service: ServiceId"
+    ]
+  },
+  "ServicesStatistics": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "ServicesStatisticsMapEntry"
+  },
+  "ServicesStatisticsMapEntry": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "id: ServiceId",
+      "record: ServiceActivityRecord"
+    ]
+  },
+  "SourceKind": {
+    "bases": [
+      "Enum"
+    ],
+    "value_list": [
+      "0 local",
+      "1 trace",
+      "2 remote"
+    ]
+  },
+  "StateDiff": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "roots: RootDiff",
+      "keyvals: KeyValueDiffs"
+    ]
+  },
+  "Statistics": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "vals_curr: ValidatorsStatistics",
+      "vals_last: ValidatorsStatistics",
+      "cores: CoresStatistics",
+      "services: ServicesStatistics"
+    ]
+  },
+  "TargetReport": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "info: PeerInfo",
+      "stats: ReportStatistics"
+    ]
+  },
+  "TicketBody": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "id: TicketId",
+      "attempt: U8"
+    ]
+  },
+  "TicketEnvelope": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "attempt: U8",
+      "signature: BandersnatchRingVrfSignature"
+    ]
+  },
+  "TicketId": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "TicketsAccumulator": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "TicketBody"
+  },
+  "TicketsBodies": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "TicketBody"
+  },
+  "TicketsMark": {
+    "bases": [
+      "FixedLengthArray"
+    ],
+    "element_count": {
+      "full": 600,
+      "fuzz": 30,
+      "tiny": 12
+    },
+    "sub_type": "TicketBody"
+  },
+  "TicketsOrKeys": {
+    "bases": [
+      "Enum"
+    ],
+    "type_mapping": [
+      "0 tickets: TicketsBodies",
+      "1 keys: EpochKeys"
+    ]
+  },
+  "TicketsXt": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 16,
+      "fuzz": 4,
+      "tiny": 3
+    },
+    "sub_type": "TicketEnvelope"
+  },
+  "TimeSlot": {
+    "bases": [
+      "U32"
+    ]
+  },
+  "TraceStep": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "pre_state: RawState",
+      "block: Block",
+      "post_state: RawState"
+    ]
+  },
+  "TrieKey": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 31,
+    "sub_type": "U8"
+  },
+  "ValidatorActivityRecord": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "blocks: Compact<U32>",
+      "tickets: Compact<U32>",
+      "pre_images: Compact<U32>",
+      "pre_images_size: Compact<U64>",
+      "guarantees: Compact<U32>",
+      "assurances: Compact<U32>"
+    ]
+  },
+  "ValidatorData": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "bandersnatch: BandersnatchPublic",
+      "ed25519: Ed25519Public",
+      "bls: BlsPublic",
+      "metadata: ValidatorMetadata"
+    ]
+  },
+  "ValidatorIndex": {
+    "bases": [
+      "U16"
+    ]
+  },
+  "ValidatorMetadata": {
+    "bases": [
+      "ByteArray"
+    ],
+    "element_count": 128,
+    "sub_type": "U8"
+  },
+  "ValidatorsData": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 1023,
+      "fuzz": 51,
+      "tiny": 6
+    },
+    "sub_type": "ValidatorData"
+  },
+  "ValidatorsStatistics": {
+    "bases": [
+      "BoundedVec"
+    ],
+    "max_elements": {
+      "full": 1023,
+      "fuzz": 51,
+      "tiny": 6
+    },
+    "sub_type": "ValidatorActivityRecord"
+  },
+  "ValueDiff": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "exp: ByteSequence",
+      "got: ByteSequence"
+    ]
+  },
+  "Verdict": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "target: WorkReportHash",
+      "age: EpochIndex",
+      "votes: Judgements"
+    ]
+  },
+  "WorkExecResult": {
+    "bases": [
+      "Enum"
+    ],
+    "type_mapping": [
+      "0 ok: ByteSequence",
+      "1 out_of_gas: Null",
+      "2 panic: Null",
+      "3 bad_exports: Null",
+      "4 output_oversize: Null",
+      "5 bad_code: Null",
+      "6 code_oversize: Null"
+    ]
+  },
+  "WorkItem": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "service: ServiceId",
+      "code_hash: OpaqueHash",
+      "refine_gas_limit: Gas",
+      "accumulate_gas_limit: Gas",
+      "export_count: U16",
+      "payload: ByteSequence",
+      "import_segments: Vec<ImportSpec>",
+      "extrinsic: Vec<ExtrinsicSpec>"
+    ]
+  },
+  "WorkPackage": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "auth_code_host: ServiceId",
+      "auth_code_hash: OpaqueHash",
+      "context: RefineContext",
+      "authorization: ByteSequence",
+      "authorizer_config: ByteSequence",
+      "items: Vec<WorkItem>"
+    ]
+  },
+  "WorkPackageAvailSpec": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "hash: OpaqueHash",
+      "len: U32",
+      "root: OpaqueHash",
+      "segments: OpaqueHash"
+    ]
+  },
+  "WorkPackageHash": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "WorkPackageSpec": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "hash: WorkPackageHash",
+      "length: U32",
+      "erasure_root: OpaqueHash",
+      "erasure_shards: ValidatorIndex",
+      "exports_root: OpaqueHash",
+      "exports_count: U16"
+    ]
+  },
+  "WorkReport": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "package_spec: WorkPackageSpec",
+      "context: RefineContext",
+      "core_index: Compact<CoreIndex>",
+      "authorizer_hash: OpaqueHash",
+      "auth_gas_used: Compact<U64>",
+      "auth_output: AuthorizerOutput",
+      "segment_root_lookup: Vec<SegmentRootLookupItem>",
+      "results: WorkResults"
+    ]
+  },
+  "WorkReportHash": {
+    "bases": [
+      "OpaqueHash"
+    ],
+    "element_count": 32,
+    "sub_type": "U8"
+  },
+  "WorkResult": {
+    "bases": [
+      "Struct"
+    ],
+    "type_mapping": [
+      "service_id: ServiceId",
+      "code_hash: OpaqueHash",
+      "payload_hash: OpaqueHash",
+      "accumulate_gas: Gas",
+      "result: WorkExecResult",
+      "refine_load: RefineLoad"
+    ]
+  },
+  "WorkResults": {
+    "bases": [
+      "Vec"
+    ],
+    "sub_type": "WorkResult"
+  }
+}
