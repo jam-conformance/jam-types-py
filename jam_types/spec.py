@@ -9,14 +9,14 @@ def spec_metaclass(base_metaclass):
     class SpecDependentMeta(base_metaclass):
         def __new__(mcs, name, bases, namespace, **kwargs):
             cls = super().__new__(mcs, name, bases, namespace, **kwargs)
-            
+
             # Check if this class has spec-dependent attributes
             spec_attrs = getattr(cls, '_spec_attributes', {})
             if spec_attrs:
                 _spec_dependent_classes.append((cls, spec_attrs))
-            
+
             return cls
-    
+
     return SpecDependentMeta
 
 # Spec configurations
@@ -60,21 +60,21 @@ def _update_globals():
     global validators_per_core, core_count, validators_super_majority, avail_bitfield_bytes
     global auth_pool_max_size, auth_queue_size, hash_size
     global recent_blocks_max_size
-    
+
     logging.debug("Using JAM spec: %s", _current_spec)
     spec = SPECS[_current_spec]
-    
+
     # Base globals from spec
     validators_count = spec['validators_count']
     epoch_length = spec['epoch_length']
     max_tickets_per_block = spec['max_tickets_per_block']
-    
+
     # Derived values
     validators_per_core = 3
     core_count = validators_count // validators_per_core
     validators_super_majority = validators_count // 3 * 2 + 1
     avail_bitfield_bytes = (core_count + 7) // 8
-    
+
     # Fixed values
     auth_pool_max_size = 8
     auth_queue_size = 80

@@ -80,7 +80,7 @@ class AuthQueue(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray
     sub_type = n(OpaqueHash)
     element_count = auth_queue_size
     _spec_attributes = {'element_count': 'auth_queue_size'}
-    
+
 class AuthQueues(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
     sub_type = n(AuthQueue)
     element_count = core_count
@@ -123,11 +123,11 @@ class WorkPackageSpec(Struct):
 
 class RefineLoad(Struct):
     type_mapping = [
-    	('gas_used', 'Compact<U64>'),
-    	('imports', 'Compact<U16>'),
-    	('extrinsic_count', 'Compact<U16>'),
-    	('extrinsic_size', 'Compact<U32>'),
-    	('exports', 'Compact<U16>'),
+        ('gas_used', 'Compact<U64>'),
+        ('imports', 'Compact<U16>'),
+        ('extrinsic_count', 'Compact<U16>'),
+        ('extrinsic_size', 'Compact<U32>'),
+        ('exports', 'Compact<U16>'),
     ]
 
 class WorkExecResult(Enum):

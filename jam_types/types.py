@@ -23,7 +23,7 @@ from .work import WorkReport
 
 #
 # Disputes
-# 
+#
 
 class Disputes(Struct):
     type_mapping = [
@@ -40,7 +40,7 @@ class Disputes(Struct):
 ##
 # Validator Data
 ##
- 
+
 class ValidatorMetadata(ByteArray):
     element_count = 128
 
@@ -59,7 +59,7 @@ class ValidatorsData(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
 
 #
 # Availability Assigments
-# 
+#
 
 class AvailabilityAssignment(Struct):
     type_mapping = [
@@ -96,26 +96,26 @@ class ValidatorsStatistics(BoundedVec, metaclass=spec_metaclass(type(BoundedVec)
 
 class CoreActivityRecord(Struct):
     type_mapping = [
-    	# Amount of bytes which are placed into either Audits or Segments DA.
-    	# This includes the work-bundle (including all extrinsics and imports) as well as all
-    	# (exported) segments.
-    	('da_load', 'Compact<U32>'),
-    	# Number of validators which formed super-majority for assurance.
-    	('popularity', 'Compact<U16>'),
-    	# Number of segments imported from DA made by core for reported work.
-    	('imports', 'Compact<U16>'),
-    	# Total number of extrinsics used by core for reported work.
-    	('extrinsic_count', 'Compact<U16>'),
-    	# Total size of extrinsics used by core for reported work.
-    	('extrinsic_size', 'Compact<U32>'),
-    	# Number of segments exported into DA made by core for reported work.
-    	('exports', 'Compact<U16>'),
-    	# The work-bundle size. This is the size of data being placed into Audits DA by the core.
-    	('bundle_size', 'Compact<U32>'),
+        # Amount of bytes which are placed into either Audits or Segments DA.
+        # This includes the work-bundle (including all extrinsics and imports) as well as all
+        # (exported) segments.
+        ('da_load', 'Compact<U32>'),
+        # Number of validators which formed super-majority for assurance.
+        ('popularity', 'Compact<U16>'),
+        # Number of segments imported from DA made by core for reported work.
+        ('imports', 'Compact<U16>'),
+        # Total number of extrinsics used by core for reported work.
+        ('extrinsic_count', 'Compact<U16>'),
+        # Total size of extrinsics used by core for reported work.
+        ('extrinsic_size', 'Compact<U32>'),
+        # Number of segments exported into DA made by core for reported work.
+        ('exports', 'Compact<U16>'),
+        # The work-bundle size. This is the size of data being placed into Audits DA by the core.
+        ('bundle_size', 'Compact<U32>'),
         # Total gas consumed by core for reported work. Includes all refinement and authorizations.
-    	('gas_used', 'Compact<Gas>'),
-	]
-    
+        ('gas_used', 'Compact<Gas>'),
+    ]
+
 class CoresStatistics(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
     sub_type = n(CoreActivityRecord)
     element_count = core_count
@@ -123,28 +123,28 @@ class CoresStatistics(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengt
 
 class ServiceActivityRecord(Struct):
     type_mapping = [
-    	# Number of preimages provided to this service.
-    	('provided_count', 'Compact<u32>'),
-    	# Total size of preimages provided to this service.
-    	('provided_size', 'Compact<u64>'),
-    	# Number of work-items refined by service for reported work.
-    	('refinement_count', 'Compact<u32>'),
-    	# Amount of gas used for refinement by service for reported work.
-    	('refinement_gas_used', 'Compact<Gas>'),
-    	# Number of segments imported from the DL by service for reported work.
-    	('imports', 'Compact<u32>'),
-    	# Total number of extrinsics used by service for reported work.
-    	('extrinsic_count', 'Compact<u32>'),
-    	# Total size of extrinsics used by service for reported work.
-    	('extrinsic_size', 'Compact<u64>'),
-    	# Number of segments exported into the DL by service for reported work.
-    	('exports', 'Compact<u32>'),
-    	# Number of work-items accumulated by service.
-    	('accumulate_count', 'Compact<u32>'),
-    	# Number of transfers processed by service during accumulation.
-    	('accumulate_transfer_count', 'Compact<u32>'),
-    	# Amount of gas used for accumulation by service.
-    	('accumulate_gas_used', 'Compact<Gas>')
+        # Number of preimages provided to this service.
+        ('provided_count', 'Compact<u32>'),
+        # Total size of preimages provided to this service.
+        ('provided_size', 'Compact<u64>'),
+        # Number of work-items refined by service for reported work.
+        ('refinement_count', 'Compact<u32>'),
+        # Amount of gas used for refinement by service for reported work.
+        ('refinement_gas_used', 'Compact<Gas>'),
+        # Number of segments imported from the DL by service for reported work.
+        ('imports', 'Compact<u32>'),
+        # Total number of extrinsics used by service for reported work.
+        ('extrinsic_count', 'Compact<u32>'),
+        # Total size of extrinsics used by service for reported work.
+        ('extrinsic_size', 'Compact<u64>'),
+        # Number of segments exported into the DL by service for reported work.
+        ('exports', 'Compact<u32>'),
+        # Number of work-items accumulated by service.
+        ('accumulate_count', 'Compact<u32>'),
+        # Number of transfers processed by service during accumulation.
+        ('accumulate_transfer_count', 'Compact<u32>'),
+        # Amount of gas used for accumulation by service.
+        ('accumulate_gas_used', 'Compact<Gas>')
     ]
 
 class ServicesStatisticsMapEntry(Struct):
@@ -160,13 +160,13 @@ class Statistics(Struct):
     type_mapping = [
         ("vals_curr", n(ValidatorsStatistics)),
         ("vals_last", n(ValidatorsStatistics)),
-    	("cores", n(CoresStatistics)),
-    	("services", n(ServicesStatistics))
+        ("cores", n(CoresStatistics)),
+        ("services", n(ServicesStatistics))
     ]
 
 #
 # Misc
-# 
+#
 
 class AvailabilityBitfield(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
     sub_type = n(U8)
@@ -212,7 +212,7 @@ class Judgements(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
     sub_type = 'Judgement'
     max_elements = validators_super_majority
     _spec_attributes = {'max_elements': 'validators_super_majority'}
-    
+
 class Verdict(Struct):
     type_mapping = [
         ("target", "WorkReportHash"),
@@ -223,7 +223,7 @@ class Verdict(Struct):
 #
 # Tickets
 #
- 
+
 class TicketId(OpaqueHash):
     pass
 
@@ -262,7 +262,7 @@ class TicketsOrKeys(Enum):
 
 #
 # Safole
-# 
+#
 
 class SafroleState(Struct):
     type_mapping = [
@@ -295,7 +295,7 @@ class ReportGuarantee(Struct):
 #
 # Services
 #
- 
+
 class ServiceInfo(Struct):
     type_mapping = [
         ('version', n(U8)),

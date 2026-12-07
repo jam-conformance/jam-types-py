@@ -55,7 +55,7 @@ class Header(Struct):
 #
 # Extrinsic
 #
- 
+
 class TicketsXt(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
     sub_type = "TicketEnvelope"
     max_elements = max_tickets_per_block
