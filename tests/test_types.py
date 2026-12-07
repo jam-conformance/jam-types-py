@@ -10,7 +10,8 @@ from scalecodec.base import (
     ScaleDecoder,
 )
 
-# jam_types does not import the fuzzer types yet (REFACTORY.md, B10)
+# `jam_types` does not import `jam_types.fuzzer`, and the codec builds its type registry once,
+# at the first decode. Import the fuzzer types here, so that the registry contains them.
 import jam_types.fuzzer  # noqa: F401
 from jam_types.spec import SPECS, get_current_spec, set_spec
 

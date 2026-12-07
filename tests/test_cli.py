@@ -1,5 +1,5 @@
-"""Steps 2 and 3 of REFACTORY.md rewrite the command line tools. These tests keep the behavior
-that works now.
+"""Tests of the command line tools. They record the current behavior, so that a rewrite of the
+tools does not change it by accident.
 """
 
 import json
@@ -137,5 +137,5 @@ def test_info_shows_values_of_other_spec():
 
 
 def test_info_shows_default_spec():
-    """Without `JAM_SPEC`, the library uses `full`. Decision D2 of REFACTORY.md can change this."""
+    """Without `JAM_SPEC`, the library uses `full`. Note that `jam-decode` uses `tiny` by default."""
     assert "Current spec: full\n" in run("jam-types-info")
