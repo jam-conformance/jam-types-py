@@ -7,7 +7,7 @@ name = "jam_types"
 version = "0.8.1"
 description = "A Python package for JAM Types"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 license = {file = "LICENSE"}
 authors = [
     {name = "Davide Galassi", email = "davxy@datawok.net"},

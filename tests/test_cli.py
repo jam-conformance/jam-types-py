@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPTS = Path(sys.executable).parent
+REPOSITORY = Path(__file__).resolve().parent.parent
 
 HASH = bytes(32)
 VRF_SIGNATURE = bytes(96)
@@ -18,14 +18,20 @@ TREE_ROOT = "0x" + "11" * 32
 
 
 def run(command, *args):
-    """Run without `JAM_SPEC`, so that the result does not depend on the shell of the user."""
+    """Run the script of the working tree, not an installed copy, as `python -m` from the
+    repository root.
+
+    Run without `JAM_SPEC`, so that the result does not depend on the shell of the user.
+    """
+    module = "jam_types.scripts." + command.replace("-", "_")
     env = {name: value for name, value in os.environ.items() if name != "JAM_SPEC"}
     result = subprocess.run(
-        [SCRIPTS / command, *map(str, args)],
+        [sys.executable, "-m", module, *map(str, args)],
         check=False,
         capture_output=True,
         text=True,
         env=env,
+        cwd=REPOSITORY,
     )
     assert result.returncode == 0, result.stderr
     return result.stdout
