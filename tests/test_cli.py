@@ -4,6 +4,7 @@ tools does not change it by accident.
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,14 +18,17 @@ EMPTY_SEQUENCE = b"\x00"
 TREE_ROOT = "0x" + "11" * 32
 
 
-def run(command, *args):
+def run(command, *args, jam_spec=None):
     """Run the script of the working tree, not an installed copy, as `python -m` from the
     repository root.
 
-    Run without `JAM_SPEC`, so that the result does not depend on the shell of the user.
+    Run without `JAM_SPEC`, so that the result does not depend on the shell of the user. Give
+    `jam_spec` to set it.
     """
     module = "jam_types.scripts." + command.replace("-", "_")
     env = {name: value for name, value in os.environ.items() if name != "JAM_SPEC"}
+    if jam_spec is not None:
+        env["JAM_SPEC"] = jam_spec
     result = subprocess.run(
         [sys.executable, "-m", module, *map(str, args)],
         check=False,
@@ -35,6 +39,10 @@ def run(command, *args):
     )
     assert result.returncode == 0, result.stderr
     return result.stdout
+
+
+def without_colors(text):
+    return re.sub(r"\033\[[0-9;]*m", "", text)
 
 
 def import_spec(index):
@@ -97,6 +105,45 @@ def test_decode_uses_sizes_of_selected_spec():
     assert json.loads(full) == full_data
 
 
+def test_decode_accepts_all_specs():
+    """`--spec` accepts each spec of `SPECS`. The fuzz spec has 51 validators, thus 17 cores, and
+    an AvailabilityBitfield of 3 bytes.
+    """
+    output = run("jam-decode", "-d", "0x010000", "-t", "AvailabilityBitfield", "--spec", "fuzz")
+    assert json.loads(output) == "0x010000"
+
+
+def test_decode_default_spec_is_full():
+    """Without `--spec` and `JAM_SPEC`, jam-decode uses `full`, as `import jam_types` does."""
+    full_data = "0x01" + "00" * 42
+    output = run("jam-decode", "-d", full_data, "-t", "AvailabilityBitfield")
+    assert json.loads(output) == full_data
+
+
+def test_decode_follows_jam_spec():
+    """Without `--spec`, jam-decode uses `JAM_SPEC`."""
+    output = run("jam-decode", "-d", "0x01", "-t", "AvailabilityBitfield", jam_spec="tiny")
+    assert json.loads(output) == "0x01"
+
+
+def test_decode_spec_option_overrides_jam_spec():
+    """`--spec` wins over `JAM_SPEC`."""
+    output = run(
+        "jam-decode", "-d", "0x01", "-t", "AvailabilityBitfield", "--spec", "tiny", jam_spec="full"
+    )
+    assert json.loads(output) == "0x01"
+
+
+def test_decode_accepts_fuzzer_aliases_as_in_help():
+    """The help text gives `Message` and `WireMessage`. The snake_case forms also work."""
+    message = "0x02" + "00" * 32
+    expected = run("jam-decode", "-d", message, "-t", "message")
+    assert run("jam-decode", "-d", message, "-t", "Message") == expected
+    wire_message = "0x" + (33).to_bytes(4, "little").hex() + message[2:]
+    expected = run("jam-decode", "-d", wire_message, "-t", "wire_message")
+    assert run("jam-decode", "-d", wire_message, "-t", "WireMessage") == expected
+
+
 def test_diff_of_equal_inputs():
     """jam-diff must say clearly that two values are equal."""
     assert run("jam-diff", "-d", "0x2a", "-d", "0x2a", "-t", "U8") == "No differences found.\n"
@@ -109,6 +156,20 @@ def test_diff_compares_data_with_file(tmp_path):
     output = run("jam-diff", "-d", "0x2a", "-f", path, "-t", "U8")
     assert "-42" in output
     assert "+43" in output
+
+
+def test_diff_unified_output_has_one_line_each():
+    """Each line of the unified diff, also the header lines and the last line, ends with a line
+    break.
+    """
+    output = without_colors(run("jam-diff", "-d", "0x2a", "-d", "0x2b", "-t", "U8"))
+    assert output == "--- Data: 0x2a\n+++ Data: 0x2b\n@@ -1 +1 @@\n-42\n+43\n"
+
+
+def test_diff_uses_selected_spec():
+    """jam-diff gives `-s` to the decode. A tiny AvailabilityBitfield has 1 byte."""
+    output = run("jam-diff", "-d", "0x01", "-d", "0x01", "-t", "AvailabilityBitfield", "-s", "tiny")
+    assert output == "No differences found.\n"
 
 
 def test_diff_verbose_shows_equal_lines():
@@ -137,5 +198,5 @@ def test_info_shows_values_of_other_spec():
 
 
 def test_info_shows_default_spec():
-    """Without `JAM_SPEC`, the library uses `full`. Note that `jam-decode` uses `tiny` by default."""
+    """Without `JAM_SPEC`, the library uses `full`."""
     assert "Current spec: full\n" in run("jam-types-info")

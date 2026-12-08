@@ -6,6 +6,8 @@ import subprocess
 import sys
 import difflib
 
+from jam_types.spec import SPECS
+
 def run_jam_decode(input_type, input_value, type_arg, spec_name=None):
     """Run jam_decode and return the JSON output."""
     cmd = [sys.executable, "-m", "jam_types.scripts.jam_decode"]
@@ -18,7 +20,7 @@ def run_jam_decode(input_type, input_value, type_arg, spec_name=None):
     cmd.extend(["-t", type_arg])
 
     if spec_name:
-        cmd.extend(["-s", spec_name])
+        cmd.extend(["--spec", spec_name])
 
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
@@ -85,8 +87,8 @@ def print_colored_diff(json1, json2, label1="Input 1", label2="Input 2", verbose
             print("No differences found.")
     else:
         # Original behavior - show unified diff
-        lines1 = json1_str.splitlines(keepends=True)
-        lines2 = json2_str.splitlines(keepends=True)
+        lines1 = json1_str.splitlines()
+        lines2 = json2_str.splitlines()
 
         # Generate unified diff
         diff = difflib.unified_diff(
@@ -100,7 +102,7 @@ def print_colored_diff(json1, json2, label1="Input 1", label2="Input 2", verbose
         has_diff = False
         for line in diff:
             has_diff = True
-            print(colorize_diff_line(line), end='')
+            print(colorize_diff_line(line))
 
         if not has_diff:
             print("No differences found.")
@@ -125,8 +127,8 @@ Examples:
                        help="File containing binary data to decode (can be used up to 2 times)")
     parser.add_argument("-t", "--type", required=True,
                        help="Type name to decode as")
-    parser.add_argument("-s", "--spec",
-                       help="Specification name (e.g., 'full', 'tiny')")
+    parser.add_argument("-s", "--spec", choices=list(SPECS),
+                       help="Specification to use (default: $JAM_SPEC, or full)")
 
     args = parser.parse_args()
 

@@ -80,13 +80,18 @@ def find_type_in_modules(type_name):
     return None
 
 
+def alias_key(name):
+    """Key of a type alias: case and `_` do not matter, so `WireMessage` is `wire_message`."""
+    return name.lower().replace('_', '')
+
+
 def main():
     type_mapping = {
-        'genesis': Genesis,
-        'trace_step': TraceStep,
-        'message': FuzzerMessage,
-        'wire_message': FuzzerWireMessage,
-        'report': FuzzerReport,
+        alias_key('genesis'): Genesis,
+        alias_key('trace_step'): TraceStep,
+        alias_key('message'): FuzzerMessage,
+        alias_key('wire_message'): FuzzerWireMessage,
+        alias_key('report'): FuzzerReport,
     }
 
     parser = argparse.ArgumentParser(description='Decode binary files to JSON',
@@ -97,8 +102,8 @@ def main():
                        help='Hex data to decode directly (alternative to filename)')
     parser.add_argument('-f', '--file', dest='filename', type=str,
                        help='Binary file to decode')
-    parser.add_argument('--spec', type=str, default='tiny', choices=['tiny', 'full'],
-                       help='Specification to use (default: tiny)')
+    parser.add_argument('--spec', type=str, choices=list(spec.SPECS),
+                       help='Specification to use (default: $JAM_SPEC, or full)')
 
     type_help = "Type to use for decoding:\n"
     type_help += " * Report: fuzzer report (generally `report.bin`)\n"
@@ -112,7 +117,8 @@ def main():
 
     args = parser.parse_args()
 
-    spec.set_spec(args.spec)
+    if args.spec:
+        spec.set_spec(args.spec)
 
     # Validate input arguments
     if not args.data and not args.filename:
@@ -137,14 +143,14 @@ def main():
         if re.match(r'^\d{8}$', inferred_type):
             inferred_type = 'trace_step'
         print(f"No type specified, attempting to decode as '{inferred_type}' based on filename", file=sys.stderr)
-        if inferred_type not in type_mapping:
+        if alias_key(inferred_type) not in type_mapping:
             print(f"Error: Cannot infer type from filename '{filename}'. Please specify a type.", file=sys.stderr)
             sys.exit(1)
         args.type = inferred_type
 
     # Try predefined types first
-    if args.type in type_mapping:
-        decode_type = type_mapping[args.type]
+    if alias_key(args.type) in type_mapping:
+        decode_type = type_mapping[alias_key(args.type)]
     else:
         # Try to find the type dynamically in jam_types modules
         decode_type = find_type_in_modules(args.type)
