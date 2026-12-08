@@ -186,6 +186,25 @@ def test_info_shows_struct_fields_in_order():
     assert "\nFields:\n  hash: OpaqueHash\n  len: U32\n  root: OpaqueHash\n" in output
 
 
+def test_info_shows_fields_of_tuple_type_mapping():
+    """A struct can give its `type_mapping` as a tuple, as `ImportSpec` does."""
+    output = run("jam-types-info", "--type", "ImportSpec")
+    assert "\nFields:\n  tree_root: OpaqueHash\n  index: U16\n" in output
+
+
+def test_info_shows_only_attributes_of_the_type():
+    """A struct has no element type, and no class of the package uses annotations."""
+    output = run("jam-types-info", "--type", "WorkPackageAvailSpec")
+    assert "Element type" not in output
+    assert "Annotations" not in output
+
+
+def test_info_shows_type_with_selected_spec():
+    """`--spec` also applies to `--type`. A tiny epoch has 12 slots."""
+    output = run("jam-types-info", "--spec", "tiny", "--type", "TicketsMark")
+    assert "Element count: 12\n" in output
+
+
 def test_info_lists_types_of_all_modules():
     """`--types` must also list the types of `fuzzer.py`, which `jam_types` does not import."""
     listed = {line.strip() for line in run("jam-types-info", "--types").splitlines()}
