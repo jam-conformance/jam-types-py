@@ -37,7 +37,7 @@ def convert_to_json(filename, subsystem_type, is_hex=False, hex_data=None):
     else:
         with open(filename, 'rb') as file:
             blob = file.read()
-    
+
     scale_bytes = ScaleBytes(blob)
     dump = subsystem_type(data=scale_bytes)
     decoded = dump.decode()
@@ -61,14 +61,14 @@ def find_type_in_modules(type_name):
         jam_types.history,
         jam_types.fuzzer
     ]
-    
+
     # Try original name first
     for module in modules:
         if hasattr(module, type_name):
             attr = getattr(module, type_name)
             if inspect.isclass(attr):
                 return attr
-    
+
     # Try CamelCase version
     camel_name = snake_to_camel(type_name)
     for module in modules:
@@ -76,7 +76,7 @@ def find_type_in_modules(type_name):
             attr = getattr(module, camel_name)
             if inspect.isclass(attr):
                 return attr
-    
+
     return None
 
 
@@ -88,10 +88,10 @@ def main():
         'wire_message': FuzzerWireMessage,
         'report': FuzzerReport,
     }
-    
-    parser = argparse.ArgumentParser(description='Decode binary files to JSON', 
+
+    parser = argparse.ArgumentParser(description='Decode binary files to JSON',
                                    formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument('-x', '--hex', action='store_true', 
+    parser.add_argument('-x', '--hex', action='store_true',
                        help='Treat input file as hex string instead of binary data')
     parser.add_argument('-d', '--data', type=str,
                        help='Hex data to decode directly (alternative to filename)')
@@ -107,31 +107,31 @@ def main():
     type_help += " * Message: fuzzer protocol message (with no length prefix)\n"
     type_help += " * WireMessage: fuzzer protocol message (with length prefix)\n"
     type_help += " * Or any type name from jam_types (e.g., 'Block', 'block', 'EntropyBuffer', 'entropy_buffer')\n"
-    
+
     parser.add_argument('-t', '--type', type=str, help=type_help)
-    
+
     args = parser.parse_args()
-    
+
     spec.set_spec(args.spec)
-    
+
     # Validate input arguments
     if not args.data and not args.filename:
         print("Error: Must specify either --file or --data option", file=sys.stderr)
         sys.exit(1)
-    
+
     if args.data and args.filename:
         print("Error: Cannot specify both --file and --data option", file=sys.stderr)
         sys.exit(1)
-    
+
     if args.data and args.hex:
         print("Error: --hex option is not needed when using --data (data is always treated as hex)", file=sys.stderr)
         sys.exit(1)
-    
+
     if not args.type:
         if args.data:
             print("Error: Type must be specified when using --data option", file=sys.stderr)
             sys.exit(1)
-        
+
         filename = os.path.basename(args.filename)
         inferred_type = os.path.splitext(filename)[0]
         if re.match(r'^\d{8}$', inferred_type):
@@ -151,7 +151,7 @@ def main():
         if decode_type is None:
             print(f"Error: Unknown type '{args.type}'. Please specify a valid type.", file=sys.stderr)
             sys.exit(1)
-   
+
     convert_to_json(args.filename, decode_type, args.hex, args.data)
 
 if __name__ == '__main__':

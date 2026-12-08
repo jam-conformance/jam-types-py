@@ -16,11 +16,11 @@ from scalecodec import (
     String,
 )
 
-from .spec import hash_size 
+from .spec import hash_size
 from .utils import class_name as n
 
 # Out of Spec
- 
+
 class Errno(U8):
     pass
 
@@ -29,7 +29,7 @@ class ByteSequence(HexBytes):
 
 class ByteArray(FixedLengthArray):
     sub_type = n(U8)
-    
+
 # Basic types
 
 class EpochIndex(U32):

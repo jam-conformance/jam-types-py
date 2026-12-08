@@ -4,7 +4,7 @@
 
 from jam_types import TimeSlot, Struct, Header, Block, OpaqueHash, ByteArray, ByteSequence, Vec, String, Enum, Bool, U8, U32, U64, F64
 from jam_types import n
- 
+
 # Feature flags for fuzzer capabilities
 FEATURE_ANCESTRY = 1 << 0
 FEATURE_FORKS = 1 << 1
@@ -165,17 +165,17 @@ class FuzzerError(Enum):
 
 class ReportStatistics(Struct):
     type_mapping = [
-	    ('steps', n(U64)),
-    	('imported', n(U64)),
-    	('import_max_step', n(U64)),
-    	('import_min', n(F64)),
-    	('import_max', n(F64)),
-    	('import_mean', n(F64)),
-    	('import_p50', n(F64)),
-    	('import_p75', n(F64)),
-    	('import_p90', n(F64)),
-    	('import_p99', n(F64)),
-    	('import_std_dev', n(F64))
+        ('steps', n(U64)),
+        ('imported', n(U64)),
+        ('import_max_step', n(U64)),
+        ('import_min', n(F64)),
+        ('import_max', n(F64)),
+        ('import_mean', n(F64)),
+        ('import_p50', n(F64)),
+        ('import_p75', n(F64)),
+        ('import_p90', n(F64)),
+        ('import_p99', n(F64)),
+        ('import_std_dev', n(F64))
     ]
 
 class TargetReport(Struct):
@@ -202,9 +202,9 @@ class AncestryItem(Struct):
         ('slot', n(TimeSlot)),
         ('header_hash', n(OpaqueHash))
     ]
-    
+
 class Ancestry(Vec):
-    sub_type = n(AncestryItem)  
+    sub_type = n(AncestryItem)
 
 class Initialize(Struct):
     type_mapping = [
@@ -222,7 +222,7 @@ class FuzzerMessage(Enum):
         4: ("get_state", n(OpaqueHash)),
         5: ("state", n(KeyValues)),
         255: ("error", n(String))
-    }   
+    }
 
 class FuzzerWireMessage(Struct):
     type_mapping = [

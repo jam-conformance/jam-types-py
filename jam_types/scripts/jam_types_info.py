@@ -26,19 +26,19 @@ def get_all_types():
         jam_types.types,
         jam_types.work
     ]
-    
+
     all_types = {}
     for module in modules:
         module_name = module.__name__.split('.')[-1]
         types_in_module = []
-        
+
         for name, obj in inspect.getmembers(module):
             if inspect.isclass(obj) and obj.__module__ == module.__name__:
                 types_in_module.append(name)
-        
+
         if types_in_module:
             all_types[module_name] = sorted(types_in_module)
-    
+
     return all_types
 
 def find_type_class(type_name):
@@ -52,12 +52,12 @@ def find_type_class(type_name):
         jam_types.types,
         jam_types.work
     ]
-    
+
     for module in modules:
         for name, obj in inspect.getmembers(module):
             if inspect.isclass(obj) and obj.__module__ == module.__name__ and name == type_name:
                 return obj
-    
+
     return None
 
 def print_type_structure(type_class):
@@ -117,7 +117,7 @@ def main():
     parser.add_argument("--types", action="store_true", help="Show all defined types")
     parser.add_argument("--type", help="Show structure of a specific type")
     args = parser.parse_args()
-    
+
     if args.type:
         type_class = find_type_class(args.type)
         if type_class is None:
