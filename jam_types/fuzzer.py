@@ -2,8 +2,11 @@
 #============ Fuzzer Protocol =============
 #==========================================
 
-from jam_types import TimeSlot, Struct, Header, Block, OpaqueHash, ByteArray, ByteSequence, Vec, String, Enum, Bool, U8, U32, U64, F64
-from jam_types import n
+from scalecodec import Bool, Enum, F64, String, Struct, U8, U32, U64, Vec
+
+from .block import Block, Header
+from .simple import ByteArray, ByteSequence, OpaqueHash, TimeSlot
+from .utils import class_name as n
 
 # Feature flags for fuzzer capabilities
 FEATURE_ANCESTRY = 1 << 0

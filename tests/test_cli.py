@@ -206,7 +206,7 @@ def test_info_shows_type_with_selected_spec():
 
 
 def test_info_lists_types_of_all_modules():
-    """`--types` must also list the types of `fuzzer.py`, which `jam_types` does not import."""
+    """`--types` lists the types of all modules, also those of `fuzzer.py`."""
     listed = {line.strip() for line in run("jam-types-info", "--types").splitlines()}
     assert {"Block", "WorkReport", "TicketsMark", "FuzzerReport"} <= listed
 
