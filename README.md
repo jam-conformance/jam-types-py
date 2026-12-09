@@ -180,6 +180,13 @@ set_spec('tiny')
 export JAM_SPEC=tiny
 ```
 
+An unknown `JAM_SPEC` value makes `import jam_types` fail with a `ValueError` that lists the known
+specs.
+
+`jam_types.epoch_length` and `jam_types.spec.epoch_length` (and the other spec constants) always
+give the value of the current spec. A name imported with `from jam_types import epoch_length` is a
+copy: it keeps its value when `set_spec` changes the spec later.
+
 ## Development
 
 ### Dependencies

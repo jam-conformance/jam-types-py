@@ -1,6 +1,14 @@
 import os
 import logging
 
+# Names of the spec constants that `_update_globals` sets
+_CONSTANT_NAMES = (
+    'validators_count', 'epoch_length', 'max_tickets_per_block',
+    'validators_per_core', 'core_count', 'validators_super_majority', 'avail_bitfield_bytes',
+    'auth_pool_max_size', 'auth_queue_size', 'hash_size',
+    'recent_blocks_max_size',
+)
+
 # Spec-dependent class attributes: class -> {attribute name: spec constant name}
 _spec_params = {}
 
@@ -12,7 +20,7 @@ def spec_param(**params):
     """
     def decorate(cls):
         for attr_name, const_name in params.items():
-            if const_name not in globals():
+            if const_name not in _CONSTANT_NAMES:
                 raise ValueError(f"Unknown spec constant: {const_name}")
             setattr(cls, attr_name, globals()[const_name])
         _spec_params[cls] = dict(params)
@@ -42,15 +50,19 @@ SPECS = {
     }
 }
 
-# Get spec from environment variable, default to 'tiny'
-_current_spec = os.environ.get('JAM_SPEC', 'full').lower()
+def _check_spec(spec_name):
+    """Return `spec_name` if it names a known spec, or raise ValueError."""
+    if spec_name not in SPECS:
+        raise ValueError(f"Unknown spec: {spec_name}. Available specs: {list(SPECS.keys())}")
+    return spec_name
+
+# Get spec from the JAM_SPEC environment variable, default to 'full'
+_current_spec = _check_spec(os.environ.get('JAM_SPEC', 'full').lower())
 
 def set_spec(spec_name):
     """Set the current spec configuration."""
     global _current_spec
-    if spec_name not in SPECS:
-        raise ValueError(f"Unknown spec: {spec_name}. Available specs: {list(SPECS.keys())}")
-    _current_spec = spec_name
+    _current_spec = _check_spec(spec_name)
     _update_globals()
     _update_type_classes()
 
