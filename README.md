@@ -44,10 +44,17 @@ pip install -e .
 ### Shared Virtual Environment
 
 To use the CLI tools and import `jam_types` from your own scripts (such as
-`generate-report.py`), install the package into one virtual environment:
+`generate-report.py`), install the package into one virtual environment.
+
+Create the virtual environment:
 
 ```bash
 python3 -m venv ~/.local/pip/jam-types
+```
+
+Install the package into it, with the `pip` of the new environment:
+
+```bash
 ~/.local/pip/jam-types/bin/pip install .
 ```
 
@@ -56,8 +63,6 @@ Run the tools from `~/.local/pip/jam-types/bin`, or activate the environment fir
 ```bash
 source ~/.local/pip/jam-types/bin/activate
 ```
-
-This replaces the former `install.sh` script, which ran the same commands.
 
 ### CLI Tools Only
 
