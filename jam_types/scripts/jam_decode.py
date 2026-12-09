@@ -2,19 +2,12 @@
 
 from jam_types.fuzzer import Genesis, TraceStep, FuzzerMessage, FuzzerWireMessage, FuzzerReport
 from jam_types import spec, ScaleBytes
-import jam_types.simple
-import jam_types.crypto
-import jam_types.types
-import jam_types.work
-import jam_types.block
-import jam_types.history
-import jam_types.fuzzer
+from jam_types.scripts.common import find_type
 import json
 import argparse
 import os
 import re
 import sys
-import inspect
 
 def process_hex_string(hex_string):
     """Process hex string by removing whitespace and optional '0x' prefix"""
@@ -26,7 +19,8 @@ def process_hex_string(hex_string):
     return bytes.fromhex(hex_string)
 
 
-def convert_to_json(filename, subsystem_type, is_hex=False, hex_data=None):
+def read_input(filename=None, is_hex=False, hex_data=None):
+    """Return the bytes to decode: from `hex_data`, or from a binary or hex file."""
     if hex_data:
         # Process hex data directly
         blob = process_hex_string(hex_data)
@@ -37,47 +31,12 @@ def convert_to_json(filename, subsystem_type, is_hex=False, hex_data=None):
     else:
         with open(filename, 'rb') as file:
             blob = file.read()
-
-    scale_bytes = ScaleBytes(blob)
-    dump = subsystem_type(data=scale_bytes)
-    decoded = dump.decode()
-    print(json.dumps(decoded, indent=4))
+    return blob
 
 
-def snake_to_camel(snake_str):
-    """Convert snake_case to CamelCase"""
-    components = snake_str.split('_')
-    return ''.join(word.capitalize() for word in components)
-
-
-def find_type_in_modules(type_name):
-    """Find a type by name in jam_types modules, trying both original and CamelCase versions"""
-    modules = [
-        jam_types.simple,
-        jam_types.crypto,
-        jam_types.types,
-        jam_types.work,
-        jam_types.block,
-        jam_types.history,
-        jam_types.fuzzer
-    ]
-
-    # Try original name first
-    for module in modules:
-        if hasattr(module, type_name):
-            attr = getattr(module, type_name)
-            if inspect.isclass(attr):
-                return attr
-
-    # Try CamelCase version
-    camel_name = snake_to_camel(type_name)
-    for module in modules:
-        if hasattr(module, camel_name):
-            attr = getattr(module, camel_name)
-            if inspect.isclass(attr):
-                return attr
-
-    return None
+def decode(type_class, blob):
+    """Decode `blob` as `type_class` and return the value."""
+    return type_class(data=ScaleBytes(blob)).decode()
 
 
 def alias_key(name):
@@ -85,15 +44,21 @@ def alias_key(name):
     return name.lower().replace('_', '')
 
 
-def main():
-    type_mapping = {
-        alias_key('genesis'): Genesis,
-        alias_key('trace_step'): TraceStep,
-        alias_key('message'): FuzzerMessage,
-        alias_key('wire_message'): FuzzerWireMessage,
-        alias_key('report'): FuzzerReport,
-    }
+FUZZER_ALIASES = {
+    alias_key('genesis'): Genesis,
+    alias_key('trace_step'): TraceStep,
+    alias_key('message'): FuzzerMessage,
+    alias_key('wire_message'): FuzzerWireMessage,
+    alias_key('report'): FuzzerReport,
+}
 
+
+def resolve_type(name):
+    """Return the type class for a fuzzer alias or a type name, or None."""
+    return FUZZER_ALIASES.get(alias_key(name)) or find_type(name)
+
+
+def main():
     parser = argparse.ArgumentParser(description='Decode binary files to JSON',
                                    formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument('-x', '--hex', action='store_true',
@@ -143,22 +108,18 @@ def main():
         if re.match(r'^\d{8}$', inferred_type):
             inferred_type = 'trace_step'
         print(f"No type specified, attempting to decode as '{inferred_type}' based on filename", file=sys.stderr)
-        if alias_key(inferred_type) not in type_mapping:
+        if alias_key(inferred_type) not in FUZZER_ALIASES:
             print(f"Error: Cannot infer type from filename '{filename}'. Please specify a type.", file=sys.stderr)
             sys.exit(1)
         args.type = inferred_type
 
-    # Try predefined types first
-    if alias_key(args.type) in type_mapping:
-        decode_type = type_mapping[alias_key(args.type)]
-    else:
-        # Try to find the type dynamically in jam_types modules
-        decode_type = find_type_in_modules(args.type)
-        if decode_type is None:
-            print(f"Error: Unknown type '{args.type}'. Please specify a valid type.", file=sys.stderr)
-            sys.exit(1)
+    decode_type = resolve_type(args.type)
+    if decode_type is None:
+        print(f"Error: Unknown type '{args.type}'. Please specify a valid type.", file=sys.stderr)
+        sys.exit(1)
 
-    convert_to_json(args.filename, decode_type, args.hex, args.data)
+    blob = read_input(args.filename, args.hex, args.data)
+    print(json.dumps(decode(decode_type, blob), indent=4))
 
 if __name__ == '__main__':
     main()

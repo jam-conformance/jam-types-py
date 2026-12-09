@@ -18,7 +18,7 @@ EMPTY_SEQUENCE = b"\x00"
 TREE_ROOT = "0x" + "11" * 32
 
 
-def run(command, *args, jam_spec=None):
+def start(command, *args, jam_spec=None):
     """Run the script of the working tree, not an installed copy, as `python -m` from the
     repository root.
 
@@ -37,8 +37,21 @@ def run(command, *args, jam_spec=None):
         env=env,
         cwd=REPOSITORY,
     )
+    return result
+
+
+def run(command, *args, jam_spec=None):
+    """Run a script that must succeed, and return its output."""
+    result = start(command, *args, jam_spec=jam_spec)
     assert result.returncode == 0, result.stderr
     return result.stdout
+
+
+def fail(command, *args):
+    """Run a script that must fail with exit code 1, and return its error output."""
+    result = start(command, *args)
+    assert result.returncode == 1, result.stdout
+    return result.stderr
 
 
 def without_colors(text):
@@ -172,6 +185,25 @@ def test_diff_uses_selected_spec():
     assert output == "No differences found.\n"
 
 
+def test_diff_finds_types_as_decode_does():
+    """jam-diff accepts the same type names as jam-decode: snake_case names and fuzzer aliases."""
+    output = run("jam-diff", "-d", import_spec(5), "-d", import_spec(5), "-t", "import_spec")
+    assert output == "No differences found.\n"
+    message = "0x02" + "00" * 32
+    assert run("jam-diff", "-d", message, "-d", message, "-t", "Message") == output
+
+
+def test_diff_reports_unknown_type():
+    assert "Unknown type 'Nope'" in fail("jam-diff", "-d", "0x2a", "-d", "0x2a", "-t", "Nope")
+
+
+def test_diff_reports_decode_error_of_input():
+    """A decode error names the input that has the error, and shows no traceback."""
+    error = fail("jam-diff", "-d", "0x2a", "-d", "0x2a00", "-t", "U8")
+    assert "Data: 0x2a00" in error
+    assert "Traceback" not in error
+
+
 def test_diff_verbose_shows_equal_lines():
     """`-v` also shows the equal lines, so that the reader sees the context of a difference."""
     output = run("jam-diff", "-v", "-d", import_spec(5), "-d", import_spec(6), "-t", "ImportSpec")
@@ -203,6 +235,12 @@ def test_info_shows_type_with_selected_spec():
     """`--spec` also applies to `--type`. A tiny epoch has 12 slots."""
     output = run("jam-types-info", "--spec", "tiny", "--type", "TicketsMark")
     assert "Element count: 12\n" in output
+
+
+def test_info_finds_types_as_decode_does():
+    """jam-types-info accepts the same type names as jam-decode: codec types and snake_case."""
+    assert "Type: U8\n" in run("jam-types-info", "--type", "U8")
+    assert "Type: ImportSpec\n" in run("jam-types-info", "--type", "import_spec")
 
 
 def test_info_lists_types_of_all_modules():

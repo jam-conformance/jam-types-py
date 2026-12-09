@@ -5,60 +5,8 @@ JAM Types information tool.
 
 import argparse
 import sys
-import inspect
 from jam_types.spec import get_current_spec, set_spec, SPECS
-import jam_types.block
-import jam_types.crypto
-import jam_types.fuzzer
-import jam_types.history
-import jam_types.simple
-import jam_types.types
-import jam_types.work
-
-def get_all_types():
-    """Get all types defined in jam_types modules."""
-    modules = [
-        jam_types.block,
-        jam_types.crypto,
-        jam_types.fuzzer,
-        jam_types.history,
-        jam_types.simple,
-        jam_types.types,
-        jam_types.work
-    ]
-
-    all_types = {}
-    for module in modules:
-        module_name = module.__name__.split('.')[-1]
-        types_in_module = []
-
-        for name, obj in inspect.getmembers(module):
-            if inspect.isclass(obj) and obj.__module__ == module.__name__:
-                types_in_module.append(name)
-
-        if types_in_module:
-            all_types[module_name] = sorted(types_in_module)
-
-    return all_types
-
-def find_type_class(type_name):
-    """Find a type class by name across all jam_types modules."""
-    modules = [
-        jam_types.block,
-        jam_types.crypto,
-        jam_types.fuzzer,
-        jam_types.history,
-        jam_types.simple,
-        jam_types.types,
-        jam_types.work
-    ]
-
-    for module in modules:
-        for name, obj in inspect.getmembers(module):
-            if inspect.isclass(obj) and obj.__module__ == module.__name__ and name == type_name:
-                return obj
-
-    return None
+from jam_types.scripts.common import find_type, types_by_module
 
 def print_type_structure(type_class):
     """Print the structure of a type class."""
@@ -113,13 +61,13 @@ def main():
         set_spec(args.spec)
 
     if args.type:
-        type_class = find_type_class(args.type)
+        type_class = find_type(args.type)
         if type_class is None:
             print(f"Error: Type '{args.type}' not found")
             sys.exit(1)
         print_type_structure(type_class)
     elif args.types:
-        all_types = get_all_types()
+        all_types = types_by_module()
         print("All types defined in jam_types modules:")
         for module_name, types_list in all_types.items():
             print(f"\n{module_name}:")
