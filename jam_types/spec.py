@@ -1,23 +1,27 @@
 import os
 import logging
 
-# Global registry for spec-dependent classes
-_spec_dependent_classes = []
+# Spec-dependent class attributes: class -> {attribute name: spec constant name}
+_spec_params = {}
 
-def spec_metaclass(base_metaclass):
-    """Create a metaclass that combines spec dependency with the base metaclass."""
-    class SpecDependentMeta(base_metaclass):
-        def __new__(mcs, name, bases, namespace, **kwargs):
-            cls = super().__new__(mcs, name, bases, namespace, **kwargs)
+def spec_param(**params):
+    """Class decorator that binds class attributes to spec constants.
 
-            # Check if this class has spec-dependent attributes
-            spec_attrs = getattr(cls, '_spec_attributes', {})
-            if spec_attrs:
-                _spec_dependent_classes.append((cls, spec_attrs))
+    Each keyword maps an attribute name to the name of a spec constant. The decorator sets the
+    attribute to the value of the current spec, and `set_spec` updates it when the spec changes.
+    """
+    def decorate(cls):
+        for attr_name, const_name in params.items():
+            if const_name not in globals():
+                raise ValueError(f"Unknown spec constant: {const_name}")
+            setattr(cls, attr_name, globals()[const_name])
+        _spec_params[cls] = dict(params)
+        return cls
+    return decorate
 
-            return cls
-
-    return SpecDependentMeta
+def get_spec_params(cls):
+    """Return the spec-dependent attributes of a class: {attribute name: spec constant name}."""
+    return dict(_spec_params.get(cls, {}))
 
 # Spec configurations
 SPECS = {
@@ -83,8 +87,8 @@ def _update_globals():
 
 def _update_type_classes():
     """Update all registered spec-dependent classes."""
-    for cls, spec_attrs in _spec_dependent_classes:
-        for attr_name, glob_name in spec_attrs.items():
+    for cls, params in _spec_params.items():
+        for attr_name, glob_name in params.items():
             logging.debug("Updating {} {} = {}".format(cls, attr_name, globals()[glob_name]))
             setattr(cls, attr_name, globals()[glob_name])
 

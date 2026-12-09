@@ -5,7 +5,7 @@ JAM Types information tool.
 
 import argparse
 import sys
-from jam_types.spec import get_current_spec, set_spec, SPECS
+from jam_types.spec import get_current_spec, get_spec_params, set_spec, SPECS
 from jam_types.scripts.common import find_type, types_by_module
 
 def print_type_structure(type_class):
@@ -43,9 +43,10 @@ def print_type_structure(type_class):
         print(f"Max elements: {type_class.max_elements}")
 
     # Print spec-dependent attributes if available
-    if hasattr(type_class, '_spec_attributes'):
+    spec_params = get_spec_params(type_class)
+    if spec_params:
         print("\nSpec-dependent attributes:")
-        for attr_name, attr_value in type_class._spec_attributes.items():
+        for attr_name, attr_value in spec_params.items():
             print(f"  {attr_name}: {attr_value}")
 
 def main():
