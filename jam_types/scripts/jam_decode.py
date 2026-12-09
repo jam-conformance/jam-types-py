@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 
-from jam_types.fuzzer import Genesis, TraceStep, FuzzerMessage, FuzzerWireMessage, FuzzerReport
 from jam_types import spec, ScaleBytes
-from jam_types.scripts.common import find_type
+from jam_types.scripts.common import (
+    FUZZER_ALIASES, SPEC_HELP, alias_key, resolve_type, select_spec,
+)
 import json
 import argparse
 import os
@@ -39,25 +40,6 @@ def decode(type_class, blob):
     return type_class(data=ScaleBytes(blob)).decode()
 
 
-def alias_key(name):
-    """Key of a type alias: case and `_` do not matter, so `WireMessage` is `wire_message`."""
-    return name.lower().replace('_', '')
-
-
-FUZZER_ALIASES = {
-    alias_key('genesis'): Genesis,
-    alias_key('trace_step'): TraceStep,
-    alias_key('message'): FuzzerMessage,
-    alias_key('wire_message'): FuzzerWireMessage,
-    alias_key('report'): FuzzerReport,
-}
-
-
-def resolve_type(name):
-    """Return the type class for a fuzzer alias or a type name, or None."""
-    return FUZZER_ALIASES.get(alias_key(name)) or find_type(name)
-
-
 def main():
     parser = argparse.ArgumentParser(description='Decode binary files to JSON',
                                    formatter_class=argparse.RawTextHelpFormatter)
@@ -68,7 +50,7 @@ def main():
     parser.add_argument('-f', '--file', dest='filename', type=str,
                        help='Binary file to decode')
     parser.add_argument('--spec', type=str, choices=list(spec.SPECS),
-                       help='Specification to use (default: $JAM_SPEC, or full)')
+                       help=SPEC_HELP)
 
     type_help = "Type to use for decoding:\n"
     type_help += " * Report: fuzzer report (generally `report.bin`)\n"
@@ -82,8 +64,7 @@ def main():
 
     args = parser.parse_args()
 
-    if args.spec:
-        spec.set_spec(args.spec)
+    select_spec(args.spec)
 
     # Validate input arguments
     if not args.data and not args.filename:

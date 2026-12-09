@@ -5,8 +5,9 @@ import json
 import sys
 import difflib
 
-from jam_types.spec import SPECS, set_spec
-from jam_types.scripts.jam_decode import decode, read_input, resolve_type
+from jam_types.spec import SPECS
+from jam_types.scripts.common import SPEC_HELP, resolve_type, select_spec
+from jam_types.scripts.jam_decode import decode, read_input
 
 def colorize_diff_line(line):
     """Add color to diff lines."""
@@ -104,7 +105,7 @@ Examples:
     parser.add_argument("-t", "--type", required=True,
                        help="Type name to decode as")
     parser.add_argument("-s", "--spec", choices=list(SPECS),
-                       help="Specification to use (default: $JAM_SPEC, or full)")
+                       help=SPEC_HELP)
 
     args = parser.parse_args()
 
@@ -124,8 +125,7 @@ Examples:
         print("Error: Exactly 2 inputs required (combination of -d and -f)", file=sys.stderr)
         sys.exit(1)
 
-    if args.spec:
-        set_spec(args.spec)
+    select_spec(args.spec)
 
     type_class = resolve_type(args.type)
     if type_class is None:

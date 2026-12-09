@@ -126,11 +126,12 @@ def test_decode_accepts_all_specs():
     assert json.loads(output) == "0x010000"
 
 
-def test_decode_default_spec_is_full():
-    """Without `--spec` and `JAM_SPEC`, jam-decode uses `full`, as `import jam_types` does."""
-    full_data = "0x01" + "00" * 42
-    output = run("jam-decode", "-d", full_data, "-t", "AvailabilityBitfield")
-    assert json.loads(output) == full_data
+def test_decode_default_spec_is_tiny():
+    """Without `--spec` and `JAM_SPEC`, jam-decode uses `tiny`, the spec of the conformance
+    traces, and not `full`, the default of the library.
+    """
+    output = run("jam-decode", "-d", "0x01", "-t", "AvailabilityBitfield")
+    assert json.loads(output) == "0x01"
 
 
 def test_decode_follows_jam_spec():
@@ -185,6 +186,21 @@ def test_diff_uses_selected_spec():
     assert output == "No differences found.\n"
 
 
+def test_diff_default_spec_is_tiny():
+    """Without `-s` and `JAM_SPEC`, jam-diff uses `tiny`, as jam-decode does."""
+    output = run("jam-diff", "-d", "0x01", "-d", "0x01", "-t", "AvailabilityBitfield")
+    assert output == "No differences found.\n"
+
+
+def test_diff_follows_jam_spec():
+    """Without `-s`, jam-diff uses `JAM_SPEC`. A full AvailabilityBitfield has 43 bytes."""
+    full_data = "0x01" + "00" * 42
+    output = run(
+        "jam-diff", "-d", full_data, "-d", full_data, "-t", "AvailabilityBitfield", jam_spec="full"
+    )
+    assert output == "No differences found.\n"
+
+
 def test_diff_finds_types_as_decode_does():
     """jam-diff accepts the same type names as jam-decode: snake_case names and fuzzer aliases."""
     output = run("jam-diff", "-d", import_spec(5), "-d", import_spec(5), "-t", "import_spec")
@@ -231,6 +247,20 @@ def test_info_shows_only_attributes_of_the_type():
     assert "Annotations" not in output
 
 
+def test_info_finds_fuzzer_aliases_as_decode_does():
+    """The README says that `--type` accepts the same names as jam-decode, also the fuzzer
+    aliases of its help text.
+    """
+    for alias, type_name in [
+        ("Message", "FuzzerMessage"),
+        ("wire_message", "FuzzerWireMessage"),
+        ("Report", "FuzzerReport"),
+        ("TraceStep", "TraceStep"),
+        ("genesis", "Genesis"),
+    ]:
+        assert f"Type: {type_name}\n" in run("jam-types-info", "--type", alias)
+
+
 def test_info_shows_type_with_selected_spec():
     """`--spec` also applies to `--type`. A tiny epoch has 12 slots."""
     output = run("jam-types-info", "--spec", "tiny", "--type", "TicketsMark")
@@ -251,9 +281,14 @@ def test_info_lists_types_of_all_modules():
 
 def test_info_shows_values_of_other_spec():
     """`--spec` shows a spec that is not the current one."""
-    assert "  validators_count: 6\n" in run("jam-types-info", "--spec", "tiny")
+    assert "  validators_count: 1023\n" in run("jam-types-info", "--spec", "full")
 
 
 def test_info_shows_default_spec():
-    """Without `JAM_SPEC`, the library uses `full`."""
-    assert "Current spec: full\n" in run("jam-types-info")
+    """Without `JAM_SPEC`, the CLI tools use `tiny`, as jam-decode does."""
+    assert "Current spec: tiny\n" in run("jam-types-info")
+
+
+def test_info_follows_jam_spec():
+    """Without `--spec`, jam-types-info uses `JAM_SPEC`."""
+    assert "Current spec: full\n" in run("jam-types-info", jam_spec="full")

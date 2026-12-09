@@ -5,8 +5,8 @@ JAM Types information tool.
 
 import argparse
 import sys
-from jam_types.spec import get_current_spec, get_spec_params, set_spec, SPECS
-from jam_types.scripts.common import find_type, types_by_module
+from jam_types.spec import get_current_spec, get_spec_params, SPECS
+from jam_types.scripts.common import resolve_type, select_spec, types_by_module
 
 def print_type_structure(type_class):
     """Print the structure of a type class."""
@@ -58,11 +58,10 @@ def main():
     parser.add_argument("--type", help="Show structure of a specific type")
     args = parser.parse_args()
 
-    if args.spec:
-        set_spec(args.spec)
+    select_spec(args.spec)
 
     if args.type:
-        type_class = find_type(args.type)
+        type_class = resolve_type(args.type)
         if type_class is None:
             print(f"Error: Type '{args.type}' not found")
             sys.exit(1)

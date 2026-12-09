@@ -41,6 +41,24 @@ Or install in development mode:
 pip install -e .
 ```
 
+### Shared Virtual Environment
+
+To use the CLI tools and import `jam_types` from your own scripts (such as
+`generate-report.py`), install the package into one virtual environment:
+
+```bash
+python3 -m venv ~/.local/pip/jam-types
+~/.local/pip/jam-types/bin/pip install .
+```
+
+Run the tools from `~/.local/pip/jam-types/bin`, or activate the environment first:
+
+```bash
+source ~/.local/pip/jam-types/bin/activate
+```
+
+This replaces the former `install.sh` script, which ran the same commands.
+
 ### CLI Tools Only
 
 To install only the CLI tools, each in an isolated environment:
@@ -166,8 +184,9 @@ JAM Types supports multiple protocol specifications:
 - 12 epoch length
 - 3 max tickets per block
 
-The default spec is `full`, for the library and for the CLI tools. The `JAM_SPEC` environment
-variable overrides the default, and the `--spec` option of a CLI tool overrides `JAM_SPEC`.
+The library uses the `full` spec by default. The CLI tools use the `tiny` spec by default,
+because the conformance traces use it. The `JAM_SPEC` environment variable overrides both
+defaults, and the `--spec` option of a CLI tool overrides `JAM_SPEC`.
 
 Set the spec programmatically or via environment variable:
 
