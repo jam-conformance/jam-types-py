@@ -8,14 +8,7 @@ from scalecodec import (
     Vec,
 )
 
-from .spec import (
-    avail_bitfield_bytes,
-    core_count,
-    epoch_length,
-    validators_count,
-    validators_super_majority,
-    spec_metaclass,
-)
+from .spec import spec_param
 from .simple import *
 from .simple import OpaqueHash, TimeSlot, ServiceId, ByteArray, Gas, n
 from .crypto import BandersnatchRingCommitment
@@ -52,10 +45,9 @@ class ValidatorData(Struct):
         ("metadata", 'ValidatorMetadata')
     ]
 
-class ValidatorsData(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='validators_count')
+class ValidatorsData(BoundedVec):
     sub_type = n(ValidatorData)
-    max_elements = validators_count
-    _spec_attributes = {'max_elements': 'validators_count'}
 
 #
 # Availability Assigments
@@ -70,10 +62,9 @@ class AvailabilityAssignment(Struct):
         ('registered_slot', n(TimeSlot))
     ]
 
-class AvailabilityAssignments(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='core_count')
+class AvailabilityAssignments(FixedLengthArray):
     sub_type = 'Option<AvailabilityAssignment>'
-    element_count = core_count
-    _spec_attributes = {'element_count': 'core_count'}
 
 #
 # Statistics
@@ -89,10 +80,9 @@ class ValidatorActivityRecord(Struct):
         ("assurances", "Compact<U32>"),
     ]
 
-class ValidatorsStatistics(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='validators_count')
+class ValidatorsStatistics(BoundedVec):
     sub_type = n(ValidatorActivityRecord)
-    max_elements = validators_count
-    _spec_attributes = {'max_elements': 'validators_count'}
 
 class CoreActivityRecord(Struct):
     type_mapping = [
@@ -116,10 +106,9 @@ class CoreActivityRecord(Struct):
         ('gas_used', 'Compact<Gas>'),
     ]
 
-class CoresStatistics(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='core_count')
+class CoresStatistics(FixedLengthArray):
     sub_type = n(CoreActivityRecord)
-    element_count = core_count
-    _spec_attributes = {'element_count': 'core_count'}
 
 class ServiceActivityRecord(Struct):
     type_mapping = [
@@ -168,10 +157,9 @@ class Statistics(Struct):
 # Misc
 #
 
-class AvailabilityBitfield(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='avail_bitfield_bytes')
+class AvailabilityBitfield(FixedLengthArray):
     sub_type = n(U8)
-    element_count = avail_bitfield_bytes
-    _spec_attributes = {'element_count': 'avail_bitfield_bytes'}
 
 class AvailAssurance(Struct):
     type_mapping = [
@@ -208,10 +196,9 @@ class Judgement(Struct):
         ("signature", "Ed25519Signature")
     ]
 
-class Judgements(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='validators_super_majority')
+class Judgements(BoundedVec):
     sub_type = 'Judgement'
-    max_elements = validators_super_majority
-    _spec_attributes = {'max_elements': 'validators_super_majority'}
 
 class Verdict(Struct):
     type_mapping = [
@@ -239,20 +226,17 @@ class TicketEnvelope(Struct):
         ("signature", "BandersnatchRingVrfSignature")
     ]
 
-class TicketsBodies(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='epoch_length')
+class TicketsBodies(FixedLengthArray):
     sub_type = n(TicketBody)
-    element_count = epoch_length
-    _spec_attributes = {'element_count': 'epoch_length'}
 
-class TicketsAccumulator(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='epoch_length')
+class TicketsAccumulator(BoundedVec):
     sub_type = n(TicketBody)
-    max_elements = epoch_length
-    _spec_attributes = {'max_elements': 'epoch_length'}
 
-class EpochKeys(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='epoch_length')
+class EpochKeys(FixedLengthArray):
     sub_type = 'BandersnatchPublic'
-    element_count = epoch_length
-    _spec_attributes = {'element_count': 'epoch_length'}
 
 class TicketsOrKeys(Enum):
     type_mapping = {
@@ -320,10 +304,9 @@ class AlwaysAccumulateMapEntry(Struct):
         ('gas', n(Gas)),
     ]
 
-class CoreAssignmentPrivileges(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='core_count')
+class CoreAssignmentPrivileges(FixedLengthArray):
     sub_type = n(ServiceId)
-    element_count = core_count
-    _spec_attributes = {'element_count': 'core_count'}
 
 class Privileges(Struct):
     type_mapping = [

@@ -1,6 +1,6 @@
 from scalecodec import BoundedVec, FixedLengthArray, Struct, Vec
 
-from .spec import epoch_length, validators_count, max_tickets_per_block, spec_metaclass
+from .spec import spec_param
 from .types import Preimage, TicketBody, OpaqueHash, AvailAssurance
 from .crypto import BandersnatchPublic, Ed25519Public
 from .utils import class_name as n
@@ -9,10 +9,9 @@ from .utils import class_name as n
 # Header
 #
 
-class TicketsMark(FixedLengthArray, metaclass=spec_metaclass(type(FixedLengthArray))):
+@spec_param(element_count='epoch_length')
+class TicketsMark(FixedLengthArray):
     sub_type = n(TicketBody)
-    element_count = epoch_length
-    _spec_attributes = {'element_count': 'epoch_length'}
 
 class EpochMarkValidatorKeys(Struct):
     type_mapping = [
@@ -20,10 +19,9 @@ class EpochMarkValidatorKeys(Struct):
         ('ed25519', n(Ed25519Public))
     ]
 
-class EpochMarkValidatorsKeys(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='validators_count')
+class EpochMarkValidatorsKeys(BoundedVec):
     sub_type = n(EpochMarkValidatorKeys)
-    max_elements = validators_count
-    _spec_attributes = {'max_elements': 'validators_count'}
 
 class EpochMark(Struct):
     type_mapping = [
@@ -56,10 +54,9 @@ class Header(Struct):
 # Extrinsic
 #
 
-class TicketsXt(BoundedVec, metaclass=spec_metaclass(type(BoundedVec))):
+@spec_param(max_elements='max_tickets_per_block')
+class TicketsXt(BoundedVec):
     sub_type = "TicketEnvelope"
-    max_elements = max_tickets_per_block
-    _spec_attributes = {'max_elements': 'max_tickets_per_block'}
 
 class DisputesXt(Struct):
     type_mapping = [

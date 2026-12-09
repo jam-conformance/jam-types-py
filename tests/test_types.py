@@ -2,6 +2,8 @@ import collections
 import json
 import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from scalecodec.base import (
@@ -10,9 +12,6 @@ from scalecodec.base import (
     ScaleDecoder,
 )
 
-# `jam_types` does not import `jam_types.fuzzer`, and the codec builds its type registry once,
-# at the first decode. Import the fuzzer types here, so that the registry contains them.
-import jam_types.fuzzer  # noqa: F401
 from jam_types.spec import SPECS, get_current_spec, set_spec
 
 SNAPSHOT = Path(__file__).parent / "data" / "structure.json"
@@ -121,6 +120,34 @@ def test_type_strings_resolve():
         if names:
             unresolved[cls.__name__] = names
     assert unresolved == {}
+
+
+FUZZER_DECODE_AFTER_OTHER_DECODE = """
+import jam_types
+from scalecodec import ScaleBytes
+
+jam_types.U8(ScaleBytes("0x2a")).decode()
+
+from jam_types.fuzzer import KeyValues
+
+one_pair = "0x01" + "00" * 31 + "00"
+assert KeyValues(ScaleBytes(one_pair)).decode() == [{"key": "0x" + "00" * 31, "value": "0x"}]
+assert not hasattr(jam_types, "KeyValues")
+"""
+
+
+def test_fuzzer_types_are_registered_on_import():
+    """The codec builds its type registry once, at the first decode. `import jam_types` must
+    define the fuzzer types before that, so that a later decode of a fuzzer type finds the types
+    of its fields. The fuzzer names stay in `jam_types.fuzzer`.
+
+    Run in a new process: in this process, the registry already exists.
+    """
+    subprocess.run(
+        [sys.executable, "-c", FUZZER_DECODE_AFTER_OTHER_DECODE],
+        check=True,
+        cwd=Path(__file__).parent.parent,
+    )
 
 
 def test_type_names_are_unique():

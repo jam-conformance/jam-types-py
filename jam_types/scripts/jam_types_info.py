@@ -5,60 +5,8 @@ JAM Types information tool.
 
 import argparse
 import sys
-import inspect
-from jam_types.spec import get_current_spec, SPECS
-import jam_types.block
-import jam_types.crypto
-import jam_types.fuzzer
-import jam_types.history
-import jam_types.simple
-import jam_types.types
-import jam_types.work
-
-def get_all_types():
-    """Get all types defined in jam_types modules."""
-    modules = [
-        jam_types.block,
-        jam_types.crypto,
-        jam_types.fuzzer,
-        jam_types.history,
-        jam_types.simple,
-        jam_types.types,
-        jam_types.work
-    ]
-
-    all_types = {}
-    for module in modules:
-        module_name = module.__name__.split('.')[-1]
-        types_in_module = []
-
-        for name, obj in inspect.getmembers(module):
-            if inspect.isclass(obj) and obj.__module__ == module.__name__:
-                types_in_module.append(name)
-
-        if types_in_module:
-            all_types[module_name] = sorted(types_in_module)
-
-    return all_types
-
-def find_type_class(type_name):
-    """Find a type class by name across all jam_types modules."""
-    modules = [
-        jam_types.block,
-        jam_types.crypto,
-        jam_types.fuzzer,
-        jam_types.history,
-        jam_types.simple,
-        jam_types.types,
-        jam_types.work
-    ]
-
-    for module in modules:
-        for name, obj in inspect.getmembers(module):
-            if inspect.isclass(obj) and obj.__module__ == module.__name__ and name == type_name:
-                return obj
-
-    return None
+from jam_types.spec import get_current_spec, get_spec_params, SPECS
+from jam_types.scripts.common import resolve_type, select_spec, types_by_module
 
 def print_type_structure(type_class):
     """Print the structure of a type class."""
@@ -73,7 +21,7 @@ def print_type_structure(type_class):
     # Print type_mapping for Struct types
     if hasattr(type_class, 'type_mapping'):
         type_mapping = type_class.type_mapping
-        if isinstance(type_mapping, list):
+        if isinstance(type_mapping, (list, tuple)):
             print("\nFields:")
             for field_name, field_type in type_mapping:
                 print(f"  {field_name}: {field_type}")
@@ -83,7 +31,7 @@ def print_type_structure(type_class):
                 print(f"  {variant_id}: {variant_name} -> {variant_type}")
 
     # Print sub_type for Vec/Array types
-    if hasattr(type_class, 'sub_type'):
+    if getattr(type_class, 'sub_type', None) is not None:
         print(f"\nElement type: {type_class.sub_type}")
 
     # Print element_count for FixedLengthArray
@@ -94,47 +42,38 @@ def print_type_structure(type_class):
     if hasattr(type_class, 'max_elements'):
         print(f"Max elements: {type_class.max_elements}")
 
-    # Print class attributes/fields if available
-    if hasattr(type_class, '_fields'):
-        print("\nFields:")
-        for field_name, field_type in type_class._fields.items():
-            print(f"  {field_name}: {field_type}")
-    elif hasattr(type_class, '__annotations__'):
-        print("\nAnnotations:")
-        for field_name, field_type in type_class.__annotations__.items():
-            print(f"  {field_name}: {field_type}")
-
     # Print spec-dependent attributes if available
-    if hasattr(type_class, '_spec_attributes'):
+    spec_params = get_spec_params(type_class)
+    if spec_params:
         print("\nSpec-dependent attributes:")
-        for attr_name, attr_value in type_class._spec_attributes.items():
+        for attr_name, attr_value in spec_params.items():
             print(f"  {attr_name}: {attr_value}")
 
 def main():
     """Display information about jam_types."""
     parser = argparse.ArgumentParser(description="Display jam_types information")
-    parser.add_argument("--spec", help="Show information for specific spec")
+    parser.add_argument("--spec", choices=list(SPECS),
+                        help="Show information for specific spec, or use it for --type")
     parser.add_argument("--types", action="store_true", help="Show all defined types")
     parser.add_argument("--type", help="Show structure of a specific type")
     args = parser.parse_args()
 
+    select_spec(args.spec)
+
     if args.type:
-        type_class = find_type_class(args.type)
+        type_class = resolve_type(args.type)
         if type_class is None:
             print(f"Error: Type '{args.type}' not found")
             sys.exit(1)
         print_type_structure(type_class)
     elif args.types:
-        all_types = get_all_types()
+        all_types = types_by_module()
         print("All types defined in jam_types modules:")
         for module_name, types_list in all_types.items():
             print(f"\n{module_name}:")
             for type_name in types_list:
                 print(f"  {type_name}")
     elif args.spec:
-        if args.spec not in SPECS:
-            print(f"Error: Unknown spec '{args.spec}'. Available specs: {list(SPECS.keys())}")
-            sys.exit(1)
         spec_info = SPECS[args.spec]
         print(f"Spec: {args.spec}")
         for key, value in spec_info.items():

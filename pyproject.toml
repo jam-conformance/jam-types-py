@@ -15,8 +15,7 @@ authors = [
 ]
 
 dependencies = [
-    "scalecodec @ git+https://github.com/davxy/jam-codec-py",
-    # "scalecodec @ file:///mnt/ssd/develop/misc/scale-codec-py"
+    "scalecodec @ git+https://github.com/davxy/jam-codec-py@4276854b6dc17427467655888eb7bc06b8e2a607",
 ]
 
 [project.scripts]
